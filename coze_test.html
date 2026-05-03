@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时空解码站 · 二月异常探测</title>
+    <style>
+        :root {
+            --bg: #0a0c12;
+            --surface: #151821;
+            --border: #2a2e3d;
+            --text-primary: #e0e6f0;
+            --text-secondary: #8899aa;
+            --accent: #00e5ff;
+            --accent-glow: rgba(0, 229, 255, 0.15);
+            --success: #00e676;
+            --error: #ff3d5a;
+            --error-glow: rgba(255, 61, 90, 0.15);
+            --radius: 12px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            background: var(--bg);
+            background-image: 
+                linear-gradient(rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+            background-size: 48px 48px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        .container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px 36px 36px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 
+                0 0 60px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(0, 229, 255, 0.04) inset;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header-icon {
+            font-size: 42px;
+            margin-bottom: 10px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, var(--accent), #80f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 7px;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px 15px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(136, 153, 170, 0.4);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            background: var(--accent);
+            color: #0a0c12;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover {
+            background: #33eaff;
+            box-shadow: 0 0 30px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+            transition: 0.08s;
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-submit .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid transparent;
+            border-top-color: #0a0c12;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .btn-submit.loading .spinner {
+            display: inline-block;
+        }
+
+        .btn-submit.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px 18px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            letter-spacing: 0.3px;
+            transition: var(--transition);
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result.success {
+            background: rgba(0, 230, 118, 0.08);
+            border: 1px solid rgba(0, 230, 118, 0.25);
+            color: var(--success);
+        }
+
+        .result.error {
+            background: var(--error-glow);
+            border: 1px solid rgba(255, 61, 90, 0.25);
+            color: var(--error);
+        }
+
+        .result.hidden {
+            display: none;
+        }
+
+        .debug-info {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--bg);
+            border-radius: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+            word-break: break-all;
+            max-height: 120px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .debug-info.show {
+            display: block;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            opacity: 0.6;
+            letter-spacing: 0.3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="header-icon">🔮</span>
+            <h1>时空解码站</h1>
+            <p>二月异常探测 · 数据链路测试</p>
+        </div>
+
+        <div class="form-group">
+            <label for="student_id">🕵️ 学号</label>
+            <input type="text" id="student_id" placeholder="例如：2024001" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label for="study_year">📅 研究年份</label>
+            <input type="number" id="study_year" placeholder="例如：2024" min="1900" max="2100">
+        </div>
+
+        <div class="form-group">
+            <label for="feb_days">🔍 二月天数</label>
+            <input type="number" id="feb_days" placeholder="28 或 29" min="28" max="29">
+        </div>
+
+        <button class="btn-submit" id="btnSubmit" onclick="submitData()">
+            <span class="spinner"></span>
+            <span class="btn-text">🚀 提交扫描</span>
+        </button>
+
+        <div class="result hidden" id="resultBox"></div>
+        <div class="debug-info" id="debugBox"></div>
+
+        <!-- 环境提示：本地文件需通过代理避免跨域 -->
+        <div class="footer-note">
+            💡 提示：双击打开的本地HTML文件，如果提示跨域错误，请使用下方代理或通过终端运行本地服务器。
+        </div>
+    </div>
+
+    <script>
+        // ==================== 配置区 ====================
+        const WORKFLOW_ID = '7635659161116426246';
+        const TOKEN = 'cztei_lhOW6VfAHExYdGQRCzeFLUXxoIUDRsEh3vO4usXdrSpsMWcwAqDdh2p6OvkCCwXhL'; // ⚠️ 请替换为你真实的PAT Token
+        const API_URL = `https://api.coze.cn/v1/workflow/${WORKFLOW_ID}/run`;
+        // =================================================
+
+        const resultBox = document.getElementById('resultBox');
+        const debugBox = document.getElementById('debugBox');
+        const btnSubmit = document.getElementById('btnSubmit');
+
+        function showResult(type, message, debug = null) {
+            resultBox.className = `result ${type}`;
+            resultBox.textContent = message;
+            resultBox.classList.remove('hidden');
+
+            if (debug !== null) {
+                debugBox.textContent = typeof debug === 'object' ? JSON.stringify(debug, null, 2) : debug;
+                debugBox.classList.add('show');
+            } else {
+                debugBox.classList.remove('show');
+                debugBox.textContent = '';
+            }
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                btnSubmit.classList.add('loading');
+                btnSubmit.disabled = true;
+            } else {
+                btnSubmit.classList.remove('loading');
+                btnSubmit.disabled = false;
+            }
+        }
+
+        async function submitData() {
+            const studentId = document.getElementById('student_id').value.trim();
+            const studyYear = parseInt(document.getElementById('study_year').value);
+            const febDays = parseInt(document.getElementById('feb_days').value);
+
+            // 前端校验
+            if (!studentId || isNaN(studyYear) || isNaN(febDays)) {
+                showResult('error', '⚠️ 请完整填写学号、年份和二月天数后再提交。');
+                return;
+            }
+            if (febDays < 28 || febDays > 29) {
+                showResult('error', '⚠️ 二月天数只能是 28 或 29，请检查后重新输入。');
+                return;
+            }
+
+            setLoading(true);
+            resultBox.className = 'result hidden';
+            debugBox.classList.remove('show');
+
+            const payload = {
+                workflow_id: WORKFLOW_ID,
+                parameters: {
+                    student_id: studentId,
+                    study_year: studyYear,
+                    feb_days: febDays
+                }
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.code === 0) {
+                        // 尝试解析工作流返回的 data
+                        let parsed = '（未包含 data 字段）';
+                        if (data.data) {
+                            parsed = typeof data.data === 'string' ? data.data : JSON.stringify(data.data, null, 2);
+                        }
+                        showResult('success', '✅ 数据已飞向时空站！', parsed);
+                    } else {
+                        const errMsg = (data && data.msg) ? data.msg : '未知错误';
+                        showResult('error', `❌ 信号丢失，请重试 (${errMsg})`, data);
+                    }
+                } else {
+                    const errorText = await response.text();
+                    showResult('error', '❌ 信号丢失，请重试', `HTTP ${response.status}: ${errorText}`);
+                }
+            } catch (error) {
+                console.error('详细错误信息:', error);
+                showResult('error', '❌ 信号丢失，请重试', `网络请求失败：${error.message}`);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // 监听回车键提交
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && document.activeElement?.tagName === 'INPUT') {
+                e.preventDefault();
+                submitData();
+            }
+        });
+    </script>
+</body>
+</html>
